@@ -41,6 +41,7 @@ const [folderName, subject, done] = arguments;
     throw new Error("waited too long for " + what);
   };
   const win = await wait("the window", () => Services.wm.getMostRecentWindow("mail:3pane"));
+  win.maximize();
   const pane = await wait("the folders", () => win.gTabmail?.currentAbout3Pane);
   const { MailServices } = ChromeUtils.importESModule("resource:///modules/MailServices.sys.mjs");
   const root = MailServices.accounts.localFoldersServer.rootFolder;
