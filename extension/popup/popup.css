@@ -1,0 +1,141 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#fff, #23222b);
+  --ink: light-dark(#1d1d24, #f2f2f5);
+  --soft: light-dark(#5a5a66, #b4b4c0);
+  --line: light-dark(#e2e2e8, #3c3b47);
+  --field: light-dark(#f5f5f8, #2d2c36);
+  --back: light-dark(#a3262c, #ff9a9a);
+  --back-field: light-dark(#fdecec, #46262b);
+  --wait: light-dark(#7a4b00, #f3c06a);
+  --wait-field: light-dark(#fdf1dc, #43351c);
+}
+
+body {
+  margin: 0;
+  width: 400px;
+  max-height: 560px;
+  overflow-y: auto;
+  background: var(--page);
+  color: var(--ink);
+  font: menu;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.subject,
+article,
+.empty {
+  margin: 0;
+  padding: 16px 20px;
+}
+
+.subject {
+  padding-block: 12px;
+  color: var(--soft);
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subject {
+  border-block-end: 1px solid var(--line);
+}
+
+article + article {
+  border-block-start: 1px solid var(--line);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.address {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.state {
+  flex: none;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--back-field);
+  color: var(--back);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.delayed .state {
+  background: var(--wait-field);
+  color: var(--wait);
+}
+
+h1 {
+  margin: 14px 0 6px;
+  font-size: 18px;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+h2 {
+  margin: 14px 0 2px;
+  color: var(--soft);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+p {
+  margin: 0;
+}
+
+.note {
+  margin-block-start: 8px;
+  color: var(--wait);
+}
+
+details {
+  margin-block-start: 14px;
+}
+
+summary {
+  color: var(--soft);
+  font-size: 13px;
+  cursor: default;
+}
+
+pre {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--field);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+button {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+button:hover {
+  border-color: var(--soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--soft);
+  outline-offset: 2px;
+}

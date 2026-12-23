@@ -1,0 +1,22 @@
+Return-Path: <>
+Date: 23 Dec 2026 08:00:00 -0000
+From: MAILER-DAEMON@mail.example.org
+To: shop@example.com
+Subject: failure notice
+
+Hi. This is the qmail-send program at mail.example.org.
+I'm afraid I wasn't able to deliver your message to the following addresses.
+This is a permanent error; I've given up. Sorry it didn't work out.
+
+<tarek@example.net>:
+203.0.113.10 does not like recipient.
+Remote host said: 554 5.2.1 This mailbox has been disabled
+Giving up on 203.0.113.10.
+
+--- Below this line is a copy of the message.
+
+Return-Path: <shop@example.com>
+Subject: Hello
+To: tarek@example.net
+
+Hello

@@ -1,0 +1,37 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test tests/*.test.js
+
+  thunderbird:
+    name: Thunderbird ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: 128.0esr
+            url: https://archive.mozilla.org/pub/thunderbird/releases/128.0esr/linux-x86_64/en-US/thunderbird-128.0esr.tar.bz2
+          - version: latest-esr
+            url: https://download.mozilla.org/?product=thunderbird-esr-latest-ssl&os=linux64&lang=en-US
+          - version: latest
+            url: https://download.mozilla.org/?product=thunderbird-latest-ssl&os=linux64&lang=en-US
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pack the add-on
+        run: mkdir dist && cd extension && zip -qr ../dist/bounce-explainer.xpi .
+      - name: Get Thunderbird
+        run: curl -sSfL "${{ matrix.url }}" -o thunderbird.tar && tar xf thunderbird.tar
+      - name: Try it
+        run: xvfb-run -a -s "-screen 0 1280x860x24" python3 tests/thunderbird.py thunderbird/thunderbird dist/bounce-explainer.xpi
+        timeout-minutes: 4

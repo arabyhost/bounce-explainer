@@ -1,0 +1,235 @@
+{
+  "extName": {
+    "message": "Bounce Explainer"
+  },
+  "extDescription": {
+    "message": "Explique en mots simples pourquoi votre message est revenu et que faire. Ne lit que le message ouvert et n’envoie rien nulle part."
+  },
+  "button": {
+    "message": "Pourquoi ce retour ?"
+  },
+  "returned": {
+    "message": "Revenu"
+  },
+  "delayed": {
+    "message": "Nouvel essai en cours"
+  },
+  "delayedNote": {
+    "message": "Votre serveur continue d’essayer. Vous recevrez un autre message s’il abandonne."
+  },
+  "whatToDo": {
+    "message": "Que faire"
+  },
+  "serverSaid": {
+    "message": "Ce que le serveur a dit"
+  },
+  "copy": {
+    "message": "Copier"
+  },
+  "copied": {
+    "message": "Copié"
+  },
+  "subject": {
+    "message": "Votre message : $SUBJECT$",
+    "placeholders": {
+      "subject": {
+        "content": "$1"
+      }
+    }
+  },
+  "nothing": {
+    "message": "Ce message ne concerne pas un courrier revenu."
+  },
+  "trouble": {
+    "message": "Ce message n’a pas pu être lu. S’il est stocké en ligne, connectez-vous et réessayez."
+  },
+  "title_hostlimit": {
+    "message": "Votre domaine a atteint sa limite horaire"
+  },
+  "why_hostlimit": {
+    "message": "Le serveur d’hébergement qui envoie pour votre domaine accepte un certain nombre de messages, ou d’échecs, par heure. Ce nombre a été dépassé : le message n’a jamais quitté le serveur."
+  },
+  "do_hostlimit": {
+    "message": "Attendez l’heure suivante et renvoyez-le. Si vous écrivez souvent à beaucoup de monde, envoyez par petits groupes ou demandez à votre hébergeur de relever la limite."
+  },
+  "title_routing": {
+    "message": "Votre serveur croit que ce domaine est le sien"
+  },
+  "why_routing": {
+    "message": "Le serveur qui envoie pour vous a voulu se remettre le message à lui-même, car les enregistrements de courrier du domaine pointent vers ce même serveur."
+  },
+  "do_routing": {
+    "message": "Si le domaine est à vous et que son courrier est ailleurs, demandez à votre hébergeur de régler le routage du courrier sur « distant ». Sinon, envoyez-lui les mots du serveur ci-dessous."
+  },
+  "title_loop": {
+    "message": "Le message a tourné en rond"
+  },
+  "why_loop": {
+    "message": "Deux adresses ou deux serveurs se renvoient le message, et le dernier l’a arrêté."
+  },
+  "do_loop": {
+    "message": "Votre message n’a rien d’anormal. Le propriétaire de l’adresse doit corriger la redirection : prévenez-le autrement."
+  },
+  "title_blocklist": {
+    "message": "Le serveur d’envoi est sur une liste de blocage"
+  },
+  "why_blocklist": {
+    "message": "Le serveur du destinataire refuse le courrier venant de l’adresse IP de votre serveur d’envoi, à cause d’une liste de blocage ou d’une mauvaise réputation."
+  },
+  "do_blocklist": {
+    "message": "C’est à votre fournisseur de messagerie d’agir. Envoyez-lui les mots du serveur ci-dessous : ils nomment la liste, et souvent la page où demander le retrait."
+  },
+  "title_ptr": {
+    "message": "Votre serveur d’envoi n’a pas de nom enregistré"
+  },
+  "why_ptr": {
+    "message": "Le serveur du destinataire a cherché le nom de l’adresse IP d’où vient le message. Il n’en a pas trouvé, ou le nom ne correspond pas. C’est le DNS inverse."
+  },
+  "do_ptr": {
+    "message": "Demandez à la société qui gère votre serveur de messagerie de créer un enregistrement PTR pour son adresse IP."
+  },
+  "title_auth": {
+    "message": "Votre domaine n’a pas prouvé que le message est de vous"
+  },
+  "why_auth": {
+    "message": "Le serveur du destinataire a vérifié SPF, DKIM et DMARC, qui disent quels serveurs peuvent envoyer pour un domaine. Le message n’a pas passé le contrôle."
+  },
+  "do_auth": {
+    "message": "Ajoutez les enregistrements SPF et DKIM de votre fournisseur au DNS de votre domaine. Si le message vient d’un autre programme ou service, il lui faut aussi les siens."
+  },
+  "title_attachment": {
+    "message": "Ce type de pièce jointe n’est pas accepté"
+  },
+  "why_attachment": {
+    "message": "Le serveur du destinataire refuse certains fichiers, surtout les programmes, les scripts et les archives avec mot de passe."
+  },
+  "do_attachment": {
+    "message": "Déposez le fichier sur un service de partage et envoyez le lien."
+  },
+  "title_full": {
+    "message": "La boîte de réception est pleine"
+  },
+  "why_full": {
+    "message": "Il n’y a plus de place pour de nouveaux messages dans la boîte du destinataire."
+  },
+  "do_full": {
+    "message": "Prévenez la personne autrement, et renvoyez le message quand elle aura fait de la place."
+  },
+  "title_size": {
+    "message": "Le message est trop gros"
+  },
+  "why_size": {
+    "message": "Avec ses pièces jointes, le message dépasse ce qu’accepte l’un des serveurs. Les pièces jointes grossissent d’environ un tiers en route."
+  },
+  "do_size": {
+    "message": "Réduisez les fichiers, ou déposez-les en ligne et envoyez un lien."
+  },
+  "title_sender": {
+    "message": "Votre adresse d’envoi a été refusée"
+  },
+  "why_sender": {
+    "message": "Le serveur du destinataire a vérifié votre propre adresse et n’a pas trouvé son domaine ou sa boîte."
+  },
+  "do_sender": {
+    "message": "Cherchez une faute de frappe dans votre adresse, dans les paramètres du compte, et vérifiez que la boîte existe toujours."
+  },
+  "title_relay": {
+    "message": "Le serveur ne prend pas le courrier de cette adresse"
+  },
+  "why_relay": {
+    "message": "Soit le serveur qui a reçu le message ne gère pas le domaine de cette adresse, soit il voulait que vous vous identifiiez avant l’envoi."
+  },
+  "do_relay": {
+    "message": "Vérifiez d’abord l’adresse, puis que le serveur sortant de votre compte utilise votre nom d’utilisateur et votre mot de passe. Si tout est juste, le propriétaire du domaine doit corriger ses enregistrements."
+  },
+  "title_restricted": {
+    "message": "Seuls certains expéditeurs peuvent écrire à cette adresse"
+  },
+  "why_restricted": {
+    "message": "C’est un groupe ou une boîte fermée aux personnes extérieures, ou à celles qui ne sont pas sur sa liste."
+  },
+  "do_restricted": {
+    "message": "Demandez au propriétaire d’autoriser votre adresse, ou écrivez à une personne de l’équipe."
+  },
+  "title_rate": {
+    "message": "Trop de messages en peu de temps"
+  },
+  "why_rate": {
+    "message": "Votre service de messagerie, ou celui du destinataire, accepte un certain nombre de messages par heure ou par jour, et ce nombre a été dépassé."
+  },
+  "do_rate": {
+    "message": "Attendez quelques heures, un jour au plus, puis renvoyez par petits groupes."
+  },
+  "title_tls": {
+    "message": "Les deux serveurs n’ont pas pu établir une connexion sûre"
+  },
+  "why_tls": {
+    "message": "L’un d’eux n’accepte que les connexions chiffrées, ou n’a pas accepté le certificat de l’autre."
+  },
+  "do_tls": {
+    "message": "Envoyez les mots du serveur ci-dessous à votre fournisseur. C’est un réglage sur l’un des deux serveurs."
+  },
+  "title_greylist": {
+    "message": "Le serveur a demandé au vôtre de revenir plus tard"
+  },
+  "why_greylist": {
+    "message": "Certains serveurs repoussent le premier message d’un expéditeur inconnu et acceptent l’essai suivant."
+  },
+  "do_greylist": {
+    "message": "En général rien : votre serveur réessaie tout seul. Si le message est quand même revenu, renvoyez-le."
+  },
+  "title_disabled": {
+    "message": "Cette boîte a été fermée"
+  },
+  "why_disabled": {
+    "message": "L’adresse a existé, mais elle a été désactivée."
+  },
+  "do_disabled": {
+    "message": "Cherchez une adresse plus récente et retirez celle-ci de vos listes."
+  },
+  "title_nodomain": {
+    "message": "La partie après le @ ne reçoit pas de courrier"
+  },
+  "why_nodomain": {
+    "message": "Ce domaine n’existe pas, a expiré ou n’a pas de serveur de messagerie."
+  },
+  "do_nodomain": {
+    "message": "Cherchez une faute de frappe après le @, comme gmial.com. Si tout est juste, joignez la personne autrement."
+  },
+  "title_nouser": {
+    "message": "Aucune boîte ne porte ce nom"
+  },
+  "why_nouser": {
+    "message": "Le serveur connaît le domaine, mais pas la partie avant le @."
+  },
+  "do_nouser": {
+    "message": "Cherchez une faute de frappe, ou demandez la bonne adresse à la personne. Retirez la mauvaise de vos listes."
+  },
+  "title_spam": {
+    "message": "Le serveur du destinataire a refusé le message"
+  },
+  "why_spam": {
+    "message": "Un filtre ou une règle a jugé le message, ses liens ou son expéditeur, et l’a repoussé."
+  },
+  "do_spam": {
+    "message": "Envoyez un court message sans lien ni pièce jointe. S’il passe, quelque chose dans le premier a déclenché le filtre. Sinon, demandez au destinataire de faire autoriser votre adresse."
+  },
+  "title_unreachable": {
+    "message": "Le serveur du destinataire n’a pas répondu"
+  },
+  "why_unreachable": {
+    "message": "Votre serveur a essayé sans pouvoir se connecter. L’autre serveur est peut-être en panne, ou son domaine pointe au mauvais endroit."
+  },
+  "do_unreachable": {
+    "message": "Réessayez demain. Si cela continue, prévenez la personne autrement : la réparation ne peut se faire que de son côté."
+  },
+  "title_unknown": {
+    "message": "Le serveur a donné une raison à lui"
+  },
+  "why_unknown": {
+    "message": "Ce qu’il a dit ne correspond à aucune des raisons habituelles."
+  },
+  "do_unknown": {
+    "message": "Lisez ses mots ci-dessous. Le destinataire, ou la personne qui gère sa messagerie, peut dire ce qu’ils signifient."
+  }
+}

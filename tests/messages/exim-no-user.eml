@@ -1,0 +1,51 @@
+Return-path: <>
+Received: from mailnull by server.example.com with local (Exim 4.99.1)
+	id 1vXabc-0000000Abcd-1a2B; Wed, 23 Dec 2026 10:00:00 +0200
+X-Failed-Recipients: mona@example.net
+Auto-Submitted: auto-replied
+From: Mail Delivery System <Mailer-Daemon@server.example.com>
+To: shop@example.com
+Content-Type: multipart/report; report-type=delivery-status; boundary=1798012345-eximdsn-1804289383
+MIME-Version: 1.0
+Subject: Mail delivery failed: returning message to sender
+Message-Id: <E1vXabc-0000000Abcd-1a2B@server.example.com>
+Date: Wed, 23 Dec 2026 10:00:00 +0200
+
+--1798012345-eximdsn-1804289383
+Content-type: text/plain; charset=us-ascii
+
+This message was created automatically by mail delivery software.
+
+A message that you sent could not be delivered to one or more of its
+recipients. This is a permanent error. The following address(es) failed:
+
+  mona@example.net
+    host mx.example.net [203.0.113.10]
+    SMTP error from remote mail server after RCPT TO:<mona@example.net>:
+    550 5.1.1 <mona@example.net>: Recipient address rejected: User unknown in virtual mailbox table
+
+--1798012345-eximdsn-1804289383
+Content-type: message/delivery-status
+
+Reporting-MTA: dns; server.example.com
+
+Action: failed
+Final-Recipient: rfc822;mona@example.net
+Status: 5.0.0
+Remote-MTA: dns; mx.example.net
+Diagnostic-Code: smtp; 550 5.1.1 <mona@example.net>: Recipient address rejected: User unknown in virtual mailbox table
+
+--1798012345-eximdsn-1804289383
+Content-type: message/rfc822
+
+Return-path: <shop@example.com>
+From: "=?UTF-8?B?2YXYqtis2LEg2KfZhNmI2LHYrw==?=" <shop@example.com>
+To: mona@example.net
+Subject: =?UTF-8?B?2YHYp9iq2YjYsdipINi32YTYqNmD?=
+Date: Wed, 23 Dec 2026 09:59:58 +0200
+Message-ID: <order-1@example.com>
+Content-Type: text/plain; charset=utf-8
+
+Thank you for your order.
+
+--1798012345-eximdsn-1804289383--

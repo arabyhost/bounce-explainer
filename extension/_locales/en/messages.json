@@ -1,0 +1,235 @@
+{
+  "extName": {
+    "message": "Bounce Explainer"
+  },
+  "extDescription": {
+    "message": "Says in plain words why your mail came back, and what to do about it. It reads only the message you open and sends nothing anywhere."
+  },
+  "button": {
+    "message": "Why did it come back?"
+  },
+  "returned": {
+    "message": "Came back"
+  },
+  "delayed": {
+    "message": "Still being tried"
+  },
+  "delayedNote": {
+    "message": "Your server keeps trying. You will get another message if it gives up."
+  },
+  "whatToDo": {
+    "message": "What to do"
+  },
+  "serverSaid": {
+    "message": "What the server said"
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "subject": {
+    "message": "Your message: $SUBJECT$",
+    "placeholders": {
+      "subject": {
+        "content": "$1"
+      }
+    }
+  },
+  "nothing": {
+    "message": "This message is not about mail that came back."
+  },
+  "trouble": {
+    "message": "This message could not be read. If it is stored online, connect and try again."
+  },
+  "title_hostlimit": {
+    "message": "Your domain reached its hourly limit"
+  },
+  "why_hostlimit": {
+    "message": "The hosting server that sends for your domain allows a set number of messages, or of failures, each hour. Yours went over it, so this message never left the server."
+  },
+  "do_hostlimit": {
+    "message": "Wait for the next hour and send it again. If you often write to many people at once, send in smaller groups or ask your hosting company to raise the limit."
+  },
+  "title_routing": {
+    "message": "Your server thinks this domain is its own"
+  },
+  "why_routing": {
+    "message": "The server that sends for you tried to deliver the message to itself, because the mail records of this domain point back to the same server."
+  },
+  "do_routing": {
+    "message": "If the domain is yours and its mail is somewhere else, ask your hosting company to set its mail routing to “remote”. If it is not yours, send them the server’s words below."
+  },
+  "title_loop": {
+    "message": "The message went round in a circle"
+  },
+  "why_loop": {
+    "message": "Two addresses or servers keep forwarding the message to each other, so the last one stopped it."
+  },
+  "do_loop": {
+    "message": "Nothing is wrong with your message. The owner of the address has to correct the forwarding, so let them know another way."
+  },
+  "title_blocklist": {
+    "message": "The server you send from is on a block list"
+  },
+  "why_blocklist": {
+    "message": "The recipient’s server refuses mail from the internet address (IP) of your sending server, because of a block list or a poor reputation."
+  },
+  "do_blocklist": {
+    "message": "Your mail provider has to solve this. Send them the server’s words below: they name the list, and often the page where removal is asked for."
+  },
+  "title_ptr": {
+    "message": "Your sending server has no name on record"
+  },
+  "why_ptr": {
+    "message": "The recipient’s server looked up the internet address (IP) the message came from, and found no name for it or one that does not match. This is called reverse DNS."
+  },
+  "do_ptr": {
+    "message": "Ask the company that runs your mail server to set a PTR record for its IP address."
+  },
+  "title_auth": {
+    "message": "Your domain did not prove that the message is yours"
+  },
+  "why_auth": {
+    "message": "The recipient’s server checked SPF, DKIM and DMARC, the records that say which servers may send for a domain. The message did not pass."
+  },
+  "do_auth": {
+    "message": "Add your mail provider’s SPF and DKIM records to the DNS of your domain. If the message was sent by another program or service, that one needs its records too."
+  },
+  "title_attachment": {
+    "message": "This kind of attachment is not accepted"
+  },
+  "why_attachment": {
+    "message": "The recipient’s server refuses some kinds of files. Programs, scripts and archives with a password are refused most often."
+  },
+  "do_attachment": {
+    "message": "Upload the file to a file-sharing service and send the link instead."
+  },
+  "title_full": {
+    "message": "The mailbox is full"
+  },
+  "why_full": {
+    "message": "There is no room for new messages in the recipient’s mailbox."
+  },
+  "do_full": {
+    "message": "Tell the person another way, and send the message again once they have made room."
+  },
+  "title_size": {
+    "message": "The message is too big"
+  },
+  "why_size": {
+    "message": "With its attachments, the message is larger than one of the servers accepts. Attachments grow by about a third on the way."
+  },
+  "do_size": {
+    "message": "Make the files smaller, or upload them and send a link."
+  },
+  "title_sender": {
+    "message": "The address you send from was refused"
+  },
+  "why_sender": {
+    "message": "The recipient’s server checked your own address and did not find its domain or its mailbox."
+  },
+  "do_sender": {
+    "message": "Look for a typing mistake in your address in the account settings, and make sure that the mailbox still exists."
+  },
+  "title_relay": {
+    "message": "The server does not take mail for this address"
+  },
+  "why_relay": {
+    "message": "Either the server that got the message does not handle the domain of this address, or it wanted you to sign in before sending."
+  },
+  "do_relay": {
+    "message": "Check the address first. Then check that the outgoing server in your account settings uses your user name and password. If both are right, the owner of the domain has to correct its mail records."
+  },
+  "title_restricted": {
+    "message": "Only some senders may write to this address"
+  },
+  "why_restricted": {
+    "message": "It is a group or a mailbox that is closed to people outside, or to anyone who is not on its list."
+  },
+  "do_restricted": {
+    "message": "Ask the owner to allow your address, or write to a person there instead."
+  },
+  "title_rate": {
+    "message": "Too many messages in a short time"
+  },
+  "why_rate": {
+    "message": "Your mail service, or the recipient’s, takes a set number of messages per hour or per day, and that number was passed."
+  },
+  "do_rate": {
+    "message": "Wait a few hours, up to a day, and send again in smaller groups."
+  },
+  "title_tls": {
+    "message": "The two servers could not agree on a secure connection"
+  },
+  "why_tls": {
+    "message": "One of them only accepts encrypted connections, or did not accept the certificate of the other."
+  },
+  "do_tls": {
+    "message": "Send the server’s words below to your mail provider. This is a setting on one of the two servers."
+  },
+  "title_greylist": {
+    "message": "The server asked yours to come back later"
+  },
+  "why_greylist": {
+    "message": "Some servers turn away the first message from a sender they do not know, and accept the next try."
+  },
+  "do_greylist": {
+    "message": "Usually nothing: your server tries again by itself. If the message came back all the same, send it once more."
+  },
+  "title_disabled": {
+    "message": "This mailbox was closed"
+  },
+  "why_disabled": {
+    "message": "The address existed, but it has been turned off."
+  },
+  "do_disabled": {
+    "message": "Look for a newer address, and take this one off your lists."
+  },
+  "title_nodomain": {
+    "message": "The part after the @ does not receive mail"
+  },
+  "why_nodomain": {
+    "message": "This domain does not exist, has expired, or has no mail server."
+  },
+  "do_nodomain": {
+    "message": "Look for a typing mistake after the @, such as gmial.com. If it is right, reach the person another way."
+  },
+  "title_nouser": {
+    "message": "There is no mailbox with this name"
+  },
+  "why_nouser": {
+    "message": "The server knows the domain, but not the part before the @."
+  },
+  "do_nouser": {
+    "message": "Look for a typing mistake, or ask the person for the right address. Take the wrong one off your lists."
+  },
+  "title_spam": {
+    "message": "The recipient’s server refused the message"
+  },
+  "why_spam": {
+    "message": "A filter or a rule there judged the message, its links or its sender, and turned it away."
+  },
+  "do_spam": {
+    "message": "Send a short message without links or attachments. If that one gets through, something in the first set off the filter. If not, ask the recipient to have your address allowed."
+  },
+  "title_unreachable": {
+    "message": "The recipient’s server did not answer"
+  },
+  "why_unreachable": {
+    "message": "Your server tried and could not connect. The other server may be down, or its domain may point to the wrong place."
+  },
+  "do_unreachable": {
+    "message": "Try again tomorrow. If it goes on, tell the person another way, because it can only be repaired on their side."
+  },
+  "title_unknown": {
+    "message": "The server gave a reason of its own"
+  },
+  "why_unknown": {
+    "message": "What it said does not match any of the usual reasons."
+  },
+  "do_unknown": {
+    "message": "Read its words below. The recipient, or whoever looks after their mail, can say what they mean."
+  }
+}

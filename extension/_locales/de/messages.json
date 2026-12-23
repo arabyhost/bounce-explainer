@@ -1,0 +1,235 @@
+{
+  "extName": {
+    "message": "Bounce Explainer"
+  },
+  "extDescription": {
+    "message": "Erklärt in einfachen Worten, warum Ihre E-Mail zurückkam und was Sie tun können. Liest nur die geöffnete Nachricht und sendet nichts."
+  },
+  "button": {
+    "message": "Warum kam sie zurück?"
+  },
+  "returned": {
+    "message": "Zurückgekommen"
+  },
+  "delayed": {
+    "message": "Wird weiter versucht"
+  },
+  "delayedNote": {
+    "message": "Ihr Server versucht es weiter. Wenn er aufgibt, erhalten Sie noch eine Nachricht."
+  },
+  "whatToDo": {
+    "message": "Was Sie tun können"
+  },
+  "serverSaid": {
+    "message": "Was der Server gesagt hat"
+  },
+  "copy": {
+    "message": "Kopieren"
+  },
+  "copied": {
+    "message": "Kopiert"
+  },
+  "subject": {
+    "message": "Ihre Nachricht: $SUBJECT$",
+    "placeholders": {
+      "subject": {
+        "content": "$1"
+      }
+    }
+  },
+  "nothing": {
+    "message": "In dieser Nachricht geht es nicht um zurückgekommene E-Mail."
+  },
+  "trouble": {
+    "message": "Diese Nachricht konnte nicht gelesen werden. Liegt sie auf dem Server, verbinden Sie sich und versuchen Sie es erneut."
+  },
+  "title_hostlimit": {
+    "message": "Ihre Domain hat ihr Stundenlimit erreicht"
+  },
+  "why_hostlimit": {
+    "message": "Der Hosting-Server, der für Ihre Domain sendet, erlaubt pro Stunde nur eine bestimmte Zahl von Nachrichten oder Fehlern. Sie wurde überschritten, deshalb hat die Nachricht den Server nie verlassen."
+  },
+  "do_hostlimit": {
+    "message": "Warten Sie bis zur nächsten Stunde und senden Sie sie erneut. Wenn Sie oft an viele Personen schreiben, senden Sie in kleineren Gruppen oder bitten Sie Ihren Hoster um ein höheres Limit."
+  },
+  "title_routing": {
+    "message": "Ihr Server hält diese Domain für seine eigene"
+  },
+  "why_routing": {
+    "message": "Der Server, der für Sie sendet, wollte die Nachricht an sich selbst zustellen, weil die Mail-Einträge der Domain auf denselben Server zeigen."
+  },
+  "do_routing": {
+    "message": "Gehört die Domain Ihnen und liegt ihre E-Mail woanders, bitten Sie Ihren Hoster, das Mail-Routing auf „extern“ zu stellen. Sonst schicken Sie ihm die Worte des Servers von unten."
+  },
+  "title_loop": {
+    "message": "Die Nachricht lief im Kreis"
+  },
+  "why_loop": {
+    "message": "Zwei Adressen oder Server leiten die Nachricht immer wieder aneinander weiter, bis der letzte sie gestoppt hat."
+  },
+  "do_loop": {
+    "message": "Mit Ihrer Nachricht ist alles in Ordnung. Der Inhaber der Adresse muss die Weiterleitung korrigieren. Sagen Sie es ihm auf anderem Weg."
+  },
+  "title_blocklist": {
+    "message": "Ihr Sendeserver steht auf einer Sperrliste"
+  },
+  "why_blocklist": {
+    "message": "Der Server des Empfängers lehnt E-Mails von der IP-Adresse Ihres Sendeservers ab, wegen einer Sperrliste oder eines schlechten Rufs."
+  },
+  "do_blocklist": {
+    "message": "Das muss Ihr E-Mail-Anbieter lösen. Schicken Sie ihm die Worte des Servers von unten: Sie nennen die Liste und oft auch die Seite für die Austragung."
+  },
+  "title_ptr": {
+    "message": "Ihr Sendeserver hat keinen eingetragenen Namen"
+  },
+  "why_ptr": {
+    "message": "Der Server des Empfängers hat zur IP-Adresse des Absenders keinen oder keinen passenden Namen gefunden. Das nennt man Reverse DNS."
+  },
+  "do_ptr": {
+    "message": "Bitten Sie den Betreiber Ihres Mailservers, für dessen IP-Adresse einen PTR-Eintrag zu setzen."
+  },
+  "title_auth": {
+    "message": "Ihre Domain hat nicht bestätigt, dass die Nachricht von Ihnen ist"
+  },
+  "why_auth": {
+    "message": "Der Server des Empfängers hat SPF, DKIM und DMARC geprüft. Diese Einträge sagen, welche Server für eine Domain senden dürfen. Die Nachricht hat die Prüfung nicht bestanden."
+  },
+  "do_auth": {
+    "message": "Tragen Sie die SPF- und DKIM-Einträge Ihres E-Mail-Anbieters im DNS Ihrer Domain ein. Kam die Nachricht aus einem anderen Programm oder Dienst, braucht auch dieser seine Einträge."
+  },
+  "title_attachment": {
+    "message": "Dieser Anhang wird nicht angenommen"
+  },
+  "why_attachment": {
+    "message": "Der Server des Empfängers lehnt manche Dateiarten ab, am häufigsten Programme, Skripte und Archive mit Passwort."
+  },
+  "do_attachment": {
+    "message": "Laden Sie die Datei bei einem Dienst zum Teilen hoch und senden Sie den Link."
+  },
+  "title_full": {
+    "message": "Das Postfach ist voll"
+  },
+  "why_full": {
+    "message": "Im Postfach des Empfängers ist kein Platz für neue Nachrichten."
+  },
+  "do_full": {
+    "message": "Sagen Sie der Person auf anderem Weg Bescheid und senden Sie die Nachricht erneut, sobald wieder Platz ist."
+  },
+  "title_size": {
+    "message": "Die Nachricht ist zu groß"
+  },
+  "why_size": {
+    "message": "Mit den Anhängen ist die Nachricht größer, als einer der Server erlaubt. Anhänge wachsen unterwegs um etwa ein Drittel."
+  },
+  "do_size": {
+    "message": "Verkleinern Sie die Dateien, oder laden Sie sie hoch und senden Sie einen Link."
+  },
+  "title_sender": {
+    "message": "Ihre Absenderadresse wurde abgelehnt"
+  },
+  "why_sender": {
+    "message": "Der Server des Empfängers hat Ihre eigene Adresse geprüft und die Domain oder das Postfach nicht gefunden."
+  },
+  "do_sender": {
+    "message": "Suchen Sie in den Konto-Einstellungen nach einem Tippfehler in Ihrer Adresse und prüfen Sie, ob das Postfach noch besteht."
+  },
+  "title_relay": {
+    "message": "Der Server nimmt keine E-Mail für diese Adresse an"
+  },
+  "why_relay": {
+    "message": "Entweder ist der Server, der die Nachricht bekam, nicht für die Domain dieser Adresse zuständig, oder er wollte vor dem Senden eine Anmeldung."
+  },
+  "do_relay": {
+    "message": "Prüfen Sie zuerst die Adresse und dann, ob der Postausgangsserver in Ihrem Konto Benutzername und Passwort verwendet. Stimmt beides, muss der Inhaber der Domain deren Mail-Einträge korrigieren."
+  },
+  "title_restricted": {
+    "message": "An diese Adresse dürfen nur bestimmte Absender schreiben"
+  },
+  "why_restricted": {
+    "message": "Es ist eine Gruppe oder ein Postfach, das für Außenstehende oder für alle geschlossen ist, die nicht auf der Liste stehen."
+  },
+  "do_restricted": {
+    "message": "Bitten Sie den Inhaber, Ihre Adresse zuzulassen, oder schreiben Sie dort einer einzelnen Person."
+  },
+  "title_rate": {
+    "message": "Zu viele Nachrichten in kurzer Zeit"
+  },
+  "why_rate": {
+    "message": "Ihr E-Mail-Dienst oder der des Empfängers nimmt pro Stunde oder Tag nur eine bestimmte Zahl von Nachrichten an. Sie wurde überschritten."
+  },
+  "do_rate": {
+    "message": "Warten Sie einige Stunden, höchstens einen Tag, und senden Sie dann in kleineren Gruppen."
+  },
+  "title_tls": {
+    "message": "Die Server konnten keine sichere Verbindung aufbauen"
+  },
+  "why_tls": {
+    "message": "Einer der beiden nimmt nur verschlüsselte Verbindungen an oder hat das Zertifikat des anderen nicht akzeptiert."
+  },
+  "do_tls": {
+    "message": "Schicken Sie die Worte des Servers von unten an Ihren E-Mail-Anbieter. Es ist eine Einstellung auf einem der beiden Server."
+  },
+  "title_greylist": {
+    "message": "Der Server hat um einen späteren Versuch gebeten"
+  },
+  "why_greylist": {
+    "message": "Manche Server weisen die erste Nachricht eines unbekannten Absenders ab und nehmen den nächsten Versuch an."
+  },
+  "do_greylist": {
+    "message": "Meist nichts: Ihr Server versucht es von selbst noch einmal. Kam die Nachricht trotzdem zurück, senden Sie sie erneut."
+  },
+  "title_disabled": {
+    "message": "Dieses Postfach wurde geschlossen"
+  },
+  "why_disabled": {
+    "message": "Die Adresse gab es, sie wurde aber abgeschaltet."
+  },
+  "do_disabled": {
+    "message": "Suchen Sie eine neuere Adresse und nehmen Sie diese aus Ihren Listen."
+  },
+  "title_nodomain": {
+    "message": "Der Teil nach dem @ empfängt keine E-Mail"
+  },
+  "why_nodomain": {
+    "message": "Diese Domain gibt es nicht, sie ist abgelaufen oder hat keinen Mailserver."
+  },
+  "do_nodomain": {
+    "message": "Suchen Sie nach einem Tippfehler hinter dem @, zum Beispiel gmial.com. Ist alles richtig, erreichen Sie die Person auf anderem Weg."
+  },
+  "title_nouser": {
+    "message": "Es gibt kein Postfach mit diesem Namen"
+  },
+  "why_nouser": {
+    "message": "Der Server kennt die Domain, aber nicht den Teil vor dem @."
+  },
+  "do_nouser": {
+    "message": "Suchen Sie nach einem Tippfehler oder fragen Sie die Person nach der richtigen Adresse. Nehmen Sie die falsche aus Ihren Listen."
+  },
+  "title_spam": {
+    "message": "Der Server des Empfängers hat die Nachricht abgelehnt"
+  },
+  "why_spam": {
+    "message": "Ein Filter oder eine Regel hat die Nachricht, ihre Links oder den Absender bewertet und sie abgewiesen."
+  },
+  "do_spam": {
+    "message": "Senden Sie eine kurze Nachricht ohne Links und Anhänge. Kommt sie an, hat etwas in der ersten den Filter ausgelöst. Sonst bitten Sie den Empfänger, Ihre Adresse zulassen zu lassen."
+  },
+  "title_unreachable": {
+    "message": "Der Server des Empfängers hat nicht geantwortet"
+  },
+  "why_unreachable": {
+    "message": "Ihr Server hat es versucht und keine Verbindung bekommen. Der andere Server ist vielleicht ausgefallen, oder die Domain zeigt an die falsche Stelle."
+  },
+  "do_unreachable": {
+    "message": "Versuchen Sie es morgen noch einmal. Hält es an, sagen Sie der Person auf anderem Weg Bescheid, denn beheben lässt es sich nur auf ihrer Seite."
+  },
+  "title_unknown": {
+    "message": "Der Server nannte einen eigenen Grund"
+  },
+  "why_unknown": {
+    "message": "Seine Worte passen zu keinem der üblichen Gründe."
+  },
+  "do_unknown": {
+    "message": "Lesen Sie sie unten. Der Empfänger oder wer dessen E-Mail betreut, kann sagen, was sie bedeuten."
+  }
+}

@@ -1,0 +1,58 @@
+Return-path: <>
+Received: from mailnull by server.example.com with local (Exim 4.99.1)
+	id 1vXabc-0000000Abcd-1a2B; Wed, 23 Dec 2026 10:00:00 +0200
+X-Failed-Recipients: ali@example.net
+Auto-Submitted: auto-replied
+From: Mail Delivery System <Mailer-Daemon@server.example.com>
+To: shop@example.com
+Content-Type: multipart/report; report-type=delivery-status; boundary=1798012345-eximdsn-1804289383
+MIME-Version: 1.0
+Subject: Warning: message 1vXabc-0000000Abcd-1a2B delayed 24 hours
+Message-Id: <E1vXabc-0000000Abcd-1a2B@server.example.com>
+Date: Wed, 23 Dec 2026 10:00:00 +0200
+
+--1798012345-eximdsn-1804289383
+Content-type: text/plain; charset=us-ascii
+
+This message was created automatically by mail delivery software.
+A message that you sent has not yet been delivered to one or more of its
+recipients after more than 24 hours on the queue on server.example.com.
+
+The message identifier is:     1vXabc-0000000Abcd-1a2B
+The subject of the message is: Offer
+
+The address to which the message has not yet been delivered is:
+
+  ali@example.net
+    host mx.example.net [203.0.113.10]
+    Delay reason: Connection timed out
+
+No action is required on your part. Delivery attempts will continue for
+some time, and this warning may be repeated at intervals if the message
+remains undelivered. Eventually the mail delivery software will give up,
+and when that happens, the message will be returned to you.
+
+--1798012345-eximdsn-1804289383
+Content-type: message/delivery-status
+
+Reporting-MTA: dns; server.example.com
+
+Action: delayed
+Final-Recipient: rfc822;ali@example.net
+Status: 4.0.0
+Remote-MTA: dns; mx.example.net
+
+--1798012345-eximdsn-1804289383
+Content-type: message/rfc822
+
+Return-path: <shop@example.com>
+From: "=?UTF-8?B?2YXYqtis2LEg2KfZhNmI2LHYrw==?=" <shop@example.com>
+To: ali@example.net
+Subject: =?UTF-8?B?2YHYp9iq2YjYsdipINi32YTYqNmD?=
+Date: Wed, 23 Dec 2026 09:59:58 +0200
+Message-ID: <order-1@example.com>
+Content-Type: text/plain; charset=utf-8
+
+Thank you for your order.
+
+--1798012345-eximdsn-1804289383--

@@ -1,0 +1,27 @@
+From: Microsoft Outlook
+	<MicrosoftExchange329e71ec88ae4615bbc36ab6ce41109e@example.net>
+To: shop@example.com
+Date: Wed, 23 Dec 2026 09:30:00 +0000
+Content-Type: multipart/report; report-type=delivery-status;
+	boundary="f1c2d3e4-exchange"
+Subject: =?utf-8?B?VW5kZWxpdmVyYWJsZTogTWVldGluZw==?=
+MIME-Version: 1.0
+
+--f1c2d3e4-exchange
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: base64
+
+PGh0bWw+PGJvZHk+PHA+WW91ciBtZXNzYWdlIHRvIHRlYW1AZXhhbXBsZS5uZXQgY291bGQgbm90
+IGJlIGRlbGl2ZXJlZC48L3A+PC9ib2R5PjwvaHRtbD4=
+
+--f1c2d3e4-exchange
+Content-Type: message/delivery-status
+Content-Transfer-Encoding: base64
+
+RmluYWwtUmVjaXBpZW50OiByZmM4MjI7dGVhbUBleGFtcGxlLm5ldApBY3Rpb246IGZhaWxlZApT
+dGF0dXM6IDUuNy4xMzMKRGlhZ25vc3RpYy1Db2RlOiBzbXRwOzU1MCA1LjcuMTMzIFJFU09MVkVS
+LlJTVC5TZW5kZXJOb3RBdXRoZW50aWNhdGVkRm9yR3JvdXA7IGF1dGhlbnRpY2F0aW9uIHJlcXVp
+cmVkOyBEZWxpdmVyeSByZXN0cmljdGlvbiBjaGVjayBmYWlsZWQgYmVjYXVzZSB0aGUgc2VuZGVy
+IHdhcyBub3QgYXV0aGVudGljYXRlZCB3aGVuIHNlbmRpbmcgdG8gdGhpcyBncm91cAo=
+
+--f1c2d3e4-exchange--
