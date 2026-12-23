@@ -23,6 +23,7 @@ PREFS = {
     "mail.spotlight.firstRunDone": True,
     "mailnews.start_page.enabled": False,
     "mailnews.start_page_override.mstone": "ignore",
+    "ui.systemUsesDarkTheme": 0,
     "xpinstall.signatures.required": False,
 }
 
@@ -108,8 +109,8 @@ class Thunderbird:
         self.socket = self.connect()
         self.buffer = b""
         self.receive()
-        self.send("WebDriver:NewSession", {"capabilities": {"alwaysMatch": {"timeouts": {"script": 60000}}}})
-        self.version = self.send("WebDriver:GetCapabilities")["capabilities"]["browserVersion"]
+        session = self.send("WebDriver:NewSession", {"capabilities": {"alwaysMatch": {"timeouts": {"script": 60000}}}})
+        self.version = session["capabilities"]["browserVersion"]
         self.send("Addon:Install", {"path": str(pathlib.Path(addon).resolve()), "temporary": True})
         self.send("Marionette:SetContext", {"value": "chrome"})
 
