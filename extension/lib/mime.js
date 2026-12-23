@@ -41,13 +41,12 @@ function fromQuotedPrintable(text) {
 
 /** Reads encoded words such as =?utf-8?B?...?= in a header. */
 export function decodeHeader(value) {
-  const joined = value.replace(/(\?=)\s+(=\?)/g, "$1$2");
-  const words = joined.replace(/=\?([^?\s]+)\?([bq])\?([^?]*)\?=/gi, (_, charset, kind, text) => {
+  // A header may also carry UTF-8 as it is (RFC 6532).
+  const plain = /[\x80-\xff]/.test(value) ? decodeCharset(value, "utf-8") : value;
+  return plain.replace(/(\?=)\s+(=\?)/g, "$1$2").replace(/=\?([^?\s]+)\?([bq])\?([^?]*)\?=/gi, (_, charset, kind, text) => {
     const binary = kind.toLowerCase() === "b" ? fromBase64(text) : fromQuotedPrintable(text.replace(/_/g, " "));
     return decodeCharset(binary, charset.split("*")[0]);
   });
-  // A header may also carry UTF-8 as it is (RFC 6532).
-  return /[\x80-\xff]/.test(words) && !/[^\x00-\xff]/.test(words) ? decodeCharset(words, "utf-8") : words;
 }
 
 /** Splits "Name: value" lines, with their folded lines, into a map of lists. */

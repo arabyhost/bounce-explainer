@@ -15,6 +15,7 @@ PREFS = {
     "mail.accountmanager.accounts": "account1",
     "mail.accountmanager.localfoldersserver": "server1",
     "mail.provider.suppress_dialog_on_startup": True,
+    "mail.rights.version": 1,
     "mail.server.server1.directory-rel": "[ProfD]Mail/Local Folders",
     "mail.server.server1.hostname": "Local Folders",
     "mail.server.server1.name": "Local Folders",
@@ -67,8 +68,9 @@ const [done] = arguments;
 (async () => {
   const win = Services.wm.getMostRecentWindow("mail:3pane");
   const about = win.gTabmail.currentAbout3Pane.messageBrowser.contentWindow;
-  about.document.querySelector('[id$="-messageDisplayAction-toolbarbutton"]').click();
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < 120; i++) {
+    // Pressed again if the window closed, which happens while Thunderbird is still starting
+    if (i % 40 === 0) about.document.querySelector('[id$="-messageDisplayAction-toolbarbutton"]').click();
     await new Promise((r) => window.setTimeout(r, 100));
     const popup = [win.document, about.document].map((d) => d.querySelector("browser.webextension-popup-browser")).find(Boolean);
     if (popup?.messageManager && popup.currentURI?.spec.startsWith("moz-extension:")) {

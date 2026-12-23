@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { REASONS, explain, mayBeBounce, reasonFor } from "../extension/lib/bounce.js";
-import { fromBytes } from "../extension/lib/mime.js";
+import { decodeHeader, fromBytes } from "../extension/lib/mime.js";
 
 const read = (name) => explain(fromBytes(readFileSync(new URL(`messages/${name}.eml`, import.meta.url))));
 const short = (name) => read(name).recipients.map(({ address, reason, delayed }) => [address, reason, delayed]);
@@ -24,6 +24,13 @@ test("the message that came back is named, in its own language", () => {
     from: "shop@example.com",
     date: "Wed, 23 Dec 2026 09:59:58 +0200",
   });
+});
+
+test("headers in every way of writing them", () => {
+  assert.equal(decodeHeader("=?utf-8?Q?Votre_facture_de_d=C3=A9cembre?="), "Votre facture de décembre");
+  assert.equal(decodeHeader("=?iso-8859-1?q?D=E9cembre?= =?utf-8?b?2KPZh9mE2Kc=?="), "Décembreأهلا");
+  assert.equal(decodeHeader(fromBytes(new TextEncoder().encode("Décembre, أهلا"))), "Décembre, أهلا");
+  assert.equal(decodeHeader("Price list"), "Price list");
 });
 
 test("Postfix, with two addresses and two reasons", () => {
