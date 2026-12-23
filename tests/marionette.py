@@ -1,5 +1,6 @@
 """Starts Thunderbird with a mailbox and an add-on, and drives it. Needs nothing but Python and Thunderbird."""
 import json
+import os
 import pathlib
 import socket
 import subprocess
@@ -104,7 +105,9 @@ class Thunderbird:
         box.mkdir(parents=True)
         mail = b"".join(b"From - Wed Dec 23 10:00:00 2026\r\n" + pathlib.Path(m).read_bytes() + b"\r\n" for m in messages)
         (box / folder).write_bytes(mail)
-        self.process = subprocess.Popen([binary, "--marionette", "--no-remote", "--profile", str(root)])
+        # Without this variable a test may only see the pages of the web
+        environment = {**os.environ, "MOZ_REMOTE_ALLOW_SYSTEM_ACCESS": "1"}
+        self.process = subprocess.Popen([binary, "--marionette", "--no-remote", "--profile", str(root)], env=environment)
         self.id = 0
         self.socket = self.connect()
         self.buffer = b""
