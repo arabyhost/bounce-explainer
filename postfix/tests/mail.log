@@ -1,0 +1,25 @@
+Dec 24 06:12:01 mx postfix/smtpd[811]: connect from unknown[192.0.2.10]
+Dec 24 06:12:01 mx postfix/smtpd[811]: 4A1B2C3D4E: client=unknown[192.0.2.10], sasl_method=PLAIN, sasl_username=shop@example.com
+Dec 24 06:12:01 mx postfix/cleanup[812]: 4A1B2C3D4E: message-id=<1@example.com>
+Dec 24 06:12:01 mx postfix/qmgr[800]: 4A1B2C3D4E: from=<shop@example.com>, size=2310, nrcpt=3 (queue active)
+Dec 24 06:12:03 mx postfix/smtp[813]: 4A1B2C3D4E: to=<sara@gmail.example>, relay=mx1.gmail.example[198.51.100.5]:25, delay=1.8, delays=0.1/0/0.6/1.1, dsn=2.0.0, status=sent (250 2.0.0 OK 17661 a1-2.1 - gsmtp)
+Dec 24 06:12:03 mx postfix/smtp[813]: 4A1B2C3D4E: to=<nobody@gmail.example>, relay=mx1.gmail.example[198.51.100.5]:25, delay=1.9, delays=0.1/0/0.6/1.2, dsn=5.1.1, status=bounced (host mx1.gmail.example[198.51.100.5] said: 550-5.1.1 The email account that you tried to reach does not exist. (in reply to RCPT TO command))
+Dec 24 06:12:04 mx postfix/smtp[814]: 4A1B2C3D4E: to=<ali@blocked.example>, relay=mx.blocked.example[198.51.100.9]:25, delay=2.4, delays=0.1/0/1/1.3, dsn=5.7.1, status=bounced (host mx.blocked.example[198.51.100.9] said: 554 5.7.1 Service unavailable; Client host [203.0.113.7] blocked using zen.spamhaus.org; https://check.spamhaus.org/ (in reply to RCPT TO command))
+Dec 24 06:12:04 mx postfix/bounce[816]: 4A1B2C3D4E: sender non-delivery notification: 5F6A7B8C9D
+Dec 24 06:12:04 mx postfix/qmgr[800]: 4A1B2C3D4E: removed
+Dec 24 07:00:00 mx postfix/qmgr[800]: 3zLkQ91xYz: from=<news@example.com>, size=1200, nrcpt=2 (queue active)
+Dec 24 07:00:01 mx postfix/smtp[820]: 3zLkQ91xYz: to=<omar@grey.example>, relay=mx.grey.example[198.51.100.20]:25, delay=1.1, delays=0.1/0/0.5/0.5, dsn=4.2.0, status=deferred (host mx.grey.example[198.51.100.20] said: 450 4.2.0 <omar@grey.example>: Recipient address rejected: Greylisted, see http://postgrey.example/help (in reply to RCPT TO command))
+Dec 24 07:00:01 mx postfix/smtp[821]: 3zLkQ91xYz: to=<mona@full.example>, relay=mx.full.example[198.51.100.21]:25, delay=1.2, delays=0.1/0/0.5/0.6, dsn=4.2.2, status=deferred (host mx.full.example[198.51.100.21] said: 452 4.2.2 The email account that you tried to reach is over quota (in reply to RCPT TO command))
+Dec 24 07:15:12 mx postfix/smtp[830]: 3zLkQ91xYz: to=<omar@grey.example>, relay=mx.grey.example[198.51.100.20]:25, delay=912, delays=910/0.1/1/1, dsn=2.0.0, status=sent (250 2.0.0 Ok: queued as 99)
+2026-12-24T08:01:02.511021+02:00 mx postfix/qmgr[800]: 77AABB1122: from=<cron@web1.localdomain>, size=700, nrcpt=1 (queue active)
+2026-12-24T08:01:03.011021+02:00 mx postfix/smtp[840]: 77AABB1122: to=<boss@strict.example>, orig_to=<root>, relay=mx.strict.example[198.51.100.30]:25, delay=0.9, delays=0.1/0/0.4/0.4, dsn=5.1.8, status=bounced (host mx.strict.example[198.51.100.30] said: 550 5.1.8 <cron@web1.localdomain>: Sender address rejected: Domain not found (in reply to RCPT TO command))
+2026-12-24T08:01:03.111021+02:00 mx postfix/qmgr[800]: 77AABB1122: removed
+Dec 24 09:00:00 mx postfix/qmgr[800]: 8800112233: from=<shop@example.com>, size=900, nrcpt=2 (queue active)
+Dec 24 09:00:31 mx postfix/smtp[850]: 8800112233: to=<a@down.example>, relay=none, delay=31, delays=0.1/0/30/0, dsn=4.4.1, status=deferred (connect to mx.down.example[198.51.100.40]:25: Connection timed out)
+Dec 24 09:00:31 mx postfix/error[851]: 8800112233: to=<b@down.example>, relay=none, delay=31, delays=30/0/0/0, dsn=4.4.1, status=deferred (delivery temporarily suspended: connect to mx.down.example[198.51.100.40]:25: Connection timed out)
+Dec 29 09:10:31 mx postfix/smtp[950]: 8800112233: to=<a@down.example>, relay=none, delay=432631, delays=432600/0/31/0, dsn=4.4.1, status=deferred (connect to mx.down.example[198.51.100.40]:25: Connection timed out)
+Dec 29 09:10:31 mx postfix/qmgr[800]: 8800112233: from=<shop@example.com>, status=expired, returned to sender
+Dec 29 09:10:31 mx postfix/qmgr[800]: 8800112233: removed
+Dec 29 10:00:00 mx postfix/local[960]: AA00112233: to=<root@mx.example.com>, orig_to=<root>, relay=local, delay=0.05, delays=0.03/0/0/0.02, dsn=2.0.0, status=sent (delivered to mailbox)
+Dec 29 10:00:02 mx postfix/smtp[961]: AA00112244: to=<x@gmial.example>, relay=none, delay=0.2, delays=0.1/0/0.1/0, dsn=5.4.4, status=bounced (Host or domain name not found. Name service error for name=gmial.example type=AAAA: Host not found)
+Dec 29 10:00:03 mx postfix/smtp[962]: AA00112255: to=<y@slowdns.example>, relay=none, delay=20, delays=0.1/0/20/0, dsn=4.4.3, status=deferred (Host or domain name not found. Name service error for name=slowdns.example type=MX: Host not found, try again)

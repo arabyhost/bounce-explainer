@@ -1,0 +1,37 @@
+name: Postfix
+
+on:
+  push:
+    branches: [main]
+    paths: ['postfix/**', '.github/workflows/postfix.yml']
+  pull_request:
+    paths: ['postfix/**']
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.8', '3.14']
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python postfix/tests/test_postfix_why.py
+
+  real:
+    name: Real Postfix on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04, ubuntu-26.04]
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash postfix/tests/real_postfix.sh

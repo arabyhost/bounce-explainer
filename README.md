@@ -27,6 +27,10 @@ Get `bounce-explainer.xpi` from the [releases](https://github.com/arabyhost/boun
 
 If a message gets the wrong reason, open an issue with the server's words. Please remove the addresses first.
 
+## For the owner of a mail server
+
+[`postfix`](postfix) holds `postfix-why`, which does the same for a whole server: it reads the log of Postfix and says, for every cause, how many messages were refused or late, for which domains, and what to do. The guide: https://arabyhost.com/en/guides/postfix-log-why/
+
 ## Work on it
 
 There is nothing to build. The folder `extension` is the add-on, and an `.xpi` file is that folder in a zip.

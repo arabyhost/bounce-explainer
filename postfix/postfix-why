@@ -1,0 +1,386 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 ArabyHost (https://arabyhost.com). MIT licence.
+"""Reads Postfix logs and says why mail was refused or late, in plain words, and what to do about each cause.
+
+Guide: https://arabyhost.com/en/guides/postfix-log-why/
+"""
+
+import argparse
+import collections
+import datetime
+import glob
+import gzip
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+
+VERSION = "1.0.0"
+LOGS = ("/var/log/mail.log", "/var/log/maillog")
+
+# The first rule that fits wins, so the narrow ones stand before the wide ones.
+RULES = [(name, re.compile(rule, re.I)) for name, rule in (
+    ("disk", r"No space left on device|insufficient system storage on this"),
+    ("login", r"SASL authentication failed|\b535[ -]5\.7\.|authentication credentials invalid|no worthy mechs found|no mechanism available"),
+    ("dns", r"Host not found, try again|Name service error.{0,80}try again|\b4\.4\.3\b"),
+    ("routing", r"loops back to myself|MX (?:host )?points? to (?:local|itself)|\b5\.4\.6\b"),
+    ("loop", r"too many hops|(?:mail|delivery|forwarding|mail forwarding) loop|hop count exceeded|routing loop|\b5\.4\.14\b"),
+    ("blocklist", r"spamhaus|spamcop|barracuda|sorbs|blocklist|block list|black ?list|\bDNSBL\b|\bRBL\b|S31[45]0|blocked using"
+                  r"|\b5\.7\.(?:511|60[6-9]|6[1-4]\d)\b|(?:poor|low|bad) (?:ip )?reputation|reputation of the sending"),
+    ("ptr", r"\b[45]\.7\.25\b|\bPTR\b|reverse (?:dns|hostname|lookup)|cannot find your (?:reverse )?hostname|\brDNS\b"),
+    ("auth", r"\bDMARC\b|\bDKIM\b|\bSPF\b|\b[45]\.7\.(?:2[0-4679]|30|515)\b|unauthenticated (?:email|mail|sender)|sender (?:is )?not authenticated"),
+    ("attachment", r"(?:file|attachment)s? (?:type )?(?:is |are |was |were )?(?:not (?:allowed|accepted)|blocked|prohibited|rejected|banned)"
+                   r"|blocked (?:file|attachment)|content presents a potential security|prohibited (?:file|attachment)|executable (?:file|content|attachment)"),
+    ("full", r"\b[45]\.2\.2\b|over ?quota|quota (?:is )?(?:exceeded|full)|exceeded (?:its |the |their )?(?:storage|quota|mailbox)|mailbox (?:is )?full"
+             r"|out of (?:storage|space)|insufficient (?:system )?storage|not enough (?:disk )?space"),
+    ("size", r"\b5\.3\.4\b|\b5\.2\.3\b|(?:message|mail|size|file).{0,40}(?:too (?:large|big)|exceed(?:s|ed)?)|exceeds? (?:the )?(?:maximum|size)|maximum (?:message )?size"),
+    ("sender", r"sender verif(?:y|ication)|sender (?:address )?rejected|\b[45]\.1\.[78]\b"
+               r"|(?:domain of )?sender (?:address )?(?:domain )?\S* ?(?:does not (?:exist|resolve)|not found)"),
+    ("restricted", r"\b5\.7\.(?:12[4-9]|13[3-6])\b|RESOLVER\.RST|(?:not (?:allowed|authori[sz]ed|permitted)|permission) to (?:send|post)"
+                   r"|only accepts? (?:mail|messages) from|members? only|senders? (?:are|is) allowed"),
+    ("relay", r"relay(?:ing)? (?:access )?(?:is )?(?:denied|not (?:permitted|allowed)|prohibited)|not permitted to relay|unable to relay"
+              r"|smtp auth(?:entication)? (?:is )?required|authentication (?:is )?required"),
+    ("rate", r"\b[45]\.4\.5\b|\b4\.7\.28\b|rate limit|too many (?:messages|recipients|emails|connections|mails)"
+             r"|(?:daily|hourly|sending) (?:user )?(?:sending )?(?:limit|quota)|limit (?:was |has been )?(?:exceeded|reached)|throttl"),
+    ("tls", r"Cannot start TLS|STARTTLS|TLS (?:is )?(?:required|negotiation|handshake)|encryption (?:is )?required"
+            r"|certificate (?:not |verif|expired|mismatch)"),
+    ("greylist", r"gr[ea]y-?list|temporarily deferred.{0,40}later|try again (?:later|in )"),
+    ("disabled", r"\b[45]\.2\.1\b|(?:mailbox|account|user|address|recipient).{0,40}(?:disabled|inactive|suspended|deactivated|closed|discontinued|locked)"
+                 r"|no longer (?:active|in use|available|exists)"),
+    ("nodomain", r"unrouteable address|all relevant MX records point to non-existent hosts|domain (?:name )?(?:was |is )?not found"
+                 r"|(?:host|domain)(?: name| or domain name)? (?:was |is )?(?:not found|does ?n.t exist|does not exist|unknown)"
+                 r"|(?:unknown|no such) (?:host|domain)|null ?MX|no SMTP service|does not accept (?:e?mail|messages)|\b[45]\.1\.2\b|\b[45]\.1\.10\b"),
+    ("nouser", r"\b5\.1\.(?:0|1|3|6)\b|(?:no such|unknown|invalid|non-?existent) (?:user|recipient|mailbox|address|local)"
+               r"|(?:user|recipient|mailbox|address|account).{0,60}(?:unknown|not found|does ?n.t exist|does not exist|unavailable|not exist|invalid|no mailbox|not listed)"
+               r"|RecipientNotFound|no mailbox|recipient address rejected"),
+    ("spam", r"\bspam\b|unsolicited|junk|content (?:was |is )?(?:rejected|refused)|message (?:was )?(?:rejected|refused|blocked)|\bpolicy\b|virus|phishing"
+             r"|\b5\.7\.\d+\b|access denied|not accepted"),
+    ("unreachable", r"timed? ?out|connection (?:refused|reset|dropped|lost)|lost connection|server refused to talk"
+                    r"|(?:could not|couldn.t|unable to|cannot) (?:be )?(?:connect|reach)|no route to host"
+                    r"|(?:host|network|server) (?:is )?(?:unreachable|down|not respond)|\b[45]\.4\.[12]\b|not respond"),
+)]
+
+TEXT = {"en": {
+    "disk": ("This server's own disk is full", "Free some space where Postfix keeps its queue and the mailboxes (df -h). Postfix then goes on by itself."),
+    "login": ("Your relay refused the user name or the password", "Correct smtp_sasl_password_maps, run postmap on the file, then postqueue -f. If it says no mechanism is available, install the SASL modules (libsasl2-modules or cyrus-sasl-plain)."),
+    "dns": ("The domain's name servers did not answer", "Ask yourself: dig MX <domain>. If other domains fail too, look at the resolver of this server first (/etc/resolv.conf)."),
+    "routing": ("Postfix thinks this domain is somewhere else, but its MX points here", "Add the domain to mydestination, virtual_mailbox_domains or relay_domains, or correct its MX record."),
+    "loop": ("The message goes round in a circle", "Two addresses forward to each other. Look at virtual_alias_maps and .forward files here, and at the forwarding of the recipient."),
+    "blocklist": ("The address of your server is on a block list", "The answer names the list. Stop what caused it first (a hacked account or form), then ask that list for removal."),
+    "ptr": ("Your server's address has no matching name (reverse DNS)", "Ask whoever gave you the IP address for a PTR record that equals myhostname, and give that name an A record back to the same address."),
+    "auth": ("Your domain does not prove that it sent the message", "Publish SPF for this server, sign with DKIM (OpenDKIM or Rspamd), and send from a domain that you publish them for."),
+    "attachment": ("This kind of attachment is not accepted", "Send a link to the file. Programs, scripts and archives with a password are refused most often."),
+    "full": ("The recipient's mailbox is full", "Nothing to do here. The mail arrives once there is room, or comes back when Postfix gives up."),
+    "size": ("The message is too big for the other server", "Send a link to the file. message_size_limit here should not be far above what others accept, about 25 MB."),
+    "sender": ("The sender's address was refused", "The other server finds no domain or mailbox for it. Web forms and cron often send from a name that does not exist: set myorigin and the From address."),
+    "relay": ("The other server does not take mail for this address", "Check the domain's MX record. If you send through a relay, it wants a user name and password: smtp_sasl_auth_enable = yes."),
+    "restricted": ("Only some senders may write to this address", "It is a closed group. Its owner has to allow the sender."),
+    "rate": ("Too many messages in a short time", "Slow down for that service: smtp_destination_concurrency_limit and smtp_destination_rate_delay, in a transport of its own."),
+    "tls": ("The two servers could not agree on TLS", "Look at smtp_tls_security_level: 'may' uses TLS where it is offered. With 'encrypt' or 'verify', give this domain its own line in smtp_tls_policy_maps."),
+    "greylist": ("The other server asked yours to come back later", "Nothing to do: Postfix tries again by itself. Always send from the same address, or every new one waits again."),
+    "disabled": ("This mailbox was closed", "Take the address off your lists."),
+    "nodomain": ("The domain does not receive mail", "Look for a typing mistake after the @. Otherwise take the address off your lists."),
+    "nouser": ("There is no mailbox with this name", "Take these addresses off your lists. Many of them in a day hurt the name of your server."),
+    "spam": ("A filter on the other side refused the message", "Read the answer: it often holds a link. Send a short message without links to see whether it is the content or your server."),
+    "unreachable": ("The other server did not answer", "Its owner has to repair it, and Postfix keeps trying. If no domain answers at all, the outgoing port 25 of this server is closed."),
+    "unknown": ("The other server gave a reason of its own", "Read what it said."),
+    "_head": "%(all)s deliveries, from %(first)s to %(last)s", "_sent": "arrived at once", "_late": "arrived after waiting", "_half": "half of them within %s",
+    "_trying": "still being tried", "_refused": "refused for good", "_do": "Do", "_said": "Said", "_to": "To", "_more": "and %d more",
+    "_none": "No deliveries found. Give the log file, for example: postfix-why /var/log/mail.log", "_waited": "Why some arrived late", "_from": "sent by",
+    "_port": "Not one message reached another server, and every one of them ran out of time. Many hosts close the outgoing port 25: ask yours to open it, or send through a relay (relayhost).",
+    "_s": "%d s", "_m": "%d min", "_h": "%.1f h",
+}, "ar": {
+    "disk": ("قرص هذا الخادم نفسه ممتلئ", "أفرغ مكانًا حيث يحفظ Postfix قائمة الانتظار والصناديق (df -h)، ثم يكمل Postfix وحده."),
+    "login": ("رفض خادم التمرير اسم المستخدم أو كلمة المرور", "صحح الملف المذكور في smtp_sasl_password_maps ثم شغّل عليه postmap ثم postqueue -f. وإن قال إنه لا توجد طريقة متاحة فثبّت وحدات SASL (libsasl2-modules أو cyrus-sasl-plain)."),
+    "dns": ("لم ترد خوادم أسماء هذا الدومين", "اسأل بنفسك: dig MX <domain>. إن فشلت دومينات أخرى أيضًا فراجع محلل الأسماء في هذا الخادم أولًا (/etc/resolv.conf)."),
+    "routing": ("يظن Postfix أن الدومين في مكان آخر، لكن سجل MX يشير إلى هذا الخادم", "أضف الدومين إلى mydestination أو virtual_mailbox_domains أو relay_domains، أو صحح سجل MX."),
+    "loop": ("تدور الرسالة في حلقة", "عنوانان يحوّل كل منهما إلى الآخر. راجع virtual_alias_maps وملفات .forward هنا، والتحويل عند المستلم."),
+    "blocklist": ("عنوان خادمك في قائمة حظر", "اسم القائمة مكتوب في الرد. أوقف السبب أولًا (حساب أو نموذج مخترق)، ثم اطلب الإزالة من القائمة نفسها."),
+    "ptr": ("ليس لعنوان خادمك اسم مطابق (DNS العكسي)", "اطلب ممن أعطاك عنوان IP سجل PTR يساوي myhostname، واجعل لهذا الاسم سجل A يعود إلى العنوان نفسه."),
+    "auth": ("لا يثبت الدومين أنه أرسل الرسالة", "انشر سجل SPF لهذا الخادم، ووقّع الرسائل بـ DKIM (عبر OpenDKIM أو Rspamd)، وأرسل من دومين نشرتهما له."),
+    "attachment": ("هذا النوع من المرفقات غير مقبول", "أرسل رابطًا للملف. أكثر ما يُرفض البرامج والسكربتات والملفات المضغوطة بكلمة مرور."),
+    "full": ("صندوق المستلم ممتلئ", "لا شيء تفعله هنا. تصل الرسالة حين يتسع المكان، أو ترجع حين يتوقف Postfix عن المحاولة."),
+    "size": ("الرسالة أكبر مما يقبله الخادم الآخر", "أرسل رابطًا للملف. ولا تجعل message_size_limit هنا أعلى كثيرًا مما يقبله الآخرون، أي نحو 25 ميجابايت."),
+    "sender": ("رُفض عنوان المرسل", "لم يجد الخادم الآخر دومينه أو صندوقه. كثيرًا ما ترسل نماذج المواقع ومهام cron من اسم غير موجود: اضبط myorigin وعنوان From."),
+    "relay": ("الخادم الآخر لا يستقبل بريد هذا العنوان", "راجع سجل MX للدومين. وإن كنت ترسل عبر خادم تمرير فهو يطلب اسم مستخدم وكلمة مرور: smtp_sasl_auth_enable = yes."),
+    "restricted": ("هذا العنوان يقبل مرسلين محددين فقط", "هو مجموعة مغلقة، وعلى صاحبها أن يسمح للمرسل."),
+    "rate": ("رسائل كثيرة في وقت قصير", "أبطئ الإرسال إلى هذه الخدمة: smtp_destination_concurrency_limit و smtp_destination_rate_delay في ناقل خاص بها."),
+    "tls": ("لم يتفق الخادمان على اتصال TLS", "راجع smtp_tls_security_level: القيمة may تستعمل TLS حيث يتاح. ومع encrypt أو verify اجعل لهذا الدومين سطرًا في smtp_tls_policy_maps."),
+    "greylist": ("طلب الخادم الآخر من خادمك أن يعود لاحقًا", "لا شيء تفعله، فـ Postfix يعيد المحاولة وحده. أرسل دائمًا من العنوان نفسه، وإلا انتظر كل عنوان جديد من البداية."),
+    "disabled": ("أُغلق هذا الصندوق", "احذف العنوان من قوائمك."),
+    "nodomain": ("هذا الدومين لا يستقبل بريدًا", "ابحث عن خطأ كتابة بعد علامة @، وإلا فاحذف العنوان من قوائمك."),
+    "nouser": ("لا يوجد صندوق بهذا الاسم", "احذف هذه العناوين من قوائمك، فكثرتها في يوم واحد تضر سمعة خادمك."),
+    "spam": ("رفض مرشّح في الطرف الآخر الرسالة", "اقرأ الرد، ففيه رابط في الغالب. وأرسل رسالة قصيرة بلا روابط لتعرف هل السبب المحتوى أم خادمك."),
+    "unreachable": ("لم يرد الخادم الآخر", "الإصلاح عند صاحبه، و Postfix يواصل المحاولة. وإن لم يرد أي دومين أصلًا فمنفذ الإرسال 25 مغلق في هذا الخادم."),
+    "unknown": ("ذكر الخادم الآخر سببًا خاصًا به", "اقرأ ما قاله."),
+    "_head": "%(all)s عملية تسليم، من %(first)s إلى %(last)s", "_sent": "وصلت فورًا", "_late": "وصلت بعد انتظار", "_half": "نصفها خلال %s",
+    "_trying": "ما زالت المحاولة مستمرة", "_refused": "رُفضت نهائيًا", "_do": "الحل", "_said": "الرد", "_to": "إلى", "_more": "و%d غيرها",
+    "_none": "لم أجد عمليات تسليم. اكتب ملف السجل، مثل: postfix-why /var/log/mail.log", "_waited": "لماذا تأخر بعضها", "_from": "أرسلها",
+    "_port": "لم تصل أي رسالة إلى خادم آخر، وكلها انتهى وقتها. تغلق شركات كثيرة منفذ الإرسال 25: اطلب فتحه، أو أرسل عبر خادم تمرير (relayhost).",
+    "_s": "%d ث", "_m": "%d دقيقة", "_h": "%.1f ساعة",
+}}
+
+STAMP = r"(?P<stamp>[A-Z][a-z]{2} [ \d]\d \d\d:\d\d:\d\d|\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:[.,]\d+)?(?:Z|[+-]\d\d:?\d\d)?)"
+LINE = re.compile("^(?:<\\d+>)?" + STAMP + r" (?:\S+ )?(?P<service>postfix[\w.-]*(?:/[\w.-]+)*)(?:\[\d+\])?: (?P<queue>[0-9A-Za-z]{5,20}): (?P<rest>.*)$")
+TO = re.compile(r"^to=<(?P<to>[^>]*)>, (?:orig_to=<[^>]*>, )?relay=(?P<relay>[^,]*), .*?\bdelay=(?P<delay>[\d.]+)(?:, delays=[\d./]+)?, dsn=(?P<dsn>[\d.]+), status=(?P<status>\w+) \((?P<said>.*)\)$")
+FROM = re.compile(r"^from=<(?P<sender>[^>]*)>, (?:size=|status=(?P<end>expired|force-expired))")
+
+
+def moment(text, now):
+    if text[0].isdigit():
+        return datetime.datetime.strptime(text[:19].replace("T", " "), "%Y-%m-%d %H:%M:%S")
+    at = datetime.datetime.strptime("%d %s" % (now.year, text), "%Y %b %d %H:%M:%S")
+
+    return at.replace(year=now.year - 1) if at > now + datetime.timedelta(days=1) else at  # these stamps have no year
+
+
+def reason(said, dsn=""):
+    # Postfix wraps the answer in its own words, which hold host names. Only the answer itself is judged, when there is one.
+    answer = re.search(r"\bsaid: (.*?)(?: \(in reply to [^)]*\))?$", said)
+    words = "%s %s" % (answer.group(1) if answer else re.sub(r"\(in reply to [^)]*\)", "", said), dsn)
+    if answer and re.search(r"SASL authentication failed", said):
+        return "login"
+    for name, rule in RULES:
+        if rule.search(words):
+            return name
+
+    return "unknown"
+
+
+class Delivery:
+    __slots__ = ("to", "sender", "first", "last", "status", "said", "dsn", "relay", "delay", "tries", "why")
+
+    def __init__(self, to, at):
+        self.to, self.sender, self.first, self.last = to, "", at, at
+        self.status = self.said = self.dsn = self.relay = self.why = ""
+        self.delay, self.tries = 0.0, 0
+
+
+def read(lines, now, since=None):
+    """All deliveries of a log. One message to three people is three deliveries."""
+    waiting, senders, done = collections.OrderedDict(), {}, []
+
+    def close(queue):
+        senders.pop(queue, None)
+        for one in waiting.pop(queue, {}).values():
+            done.append(one)
+
+    for line in lines:
+        found = LINE.match(line.rstrip("\r\n"))
+        if not found:
+            continue
+        queue, rest = found.group("queue"), found.group("rest")
+        if rest == "removed":
+            close(queue)
+            continue
+        came = FROM.match(rest)
+        if came:
+            senders[queue] = came.group("sender")
+            if came.group("end"):
+                for one in waiting.get(queue, {}).values():
+                    if one.status == "deferred":
+                        one.status = "expired"
+            continue
+        went = TO.match(rest)
+        if not went:
+            continue
+        at = moment(found.group("stamp"), now)
+        if since and at < since:
+            continue
+        one = waiting.setdefault(queue, collections.OrderedDict()).setdefault(went.group("to").lower(), Delivery(went.group("to"), at))
+        one.last, one.sender, one.tries = at, senders.get(queue, one.sender), one.tries + 1
+        one.status, one.dsn, one.relay, one.delay = went.group("status"), went.group("dsn"), went.group("relay"), float(went.group("delay"))
+        if one.status in ("deferred", "bounced", "undeliverable"):
+            one.said = re.sub(r"^delivery temporarily suspended: ", "", went.group("said"))
+            one.why = reason(one.said, one.dsn)
+    for queue in list(waiting):
+        close(queue)
+
+    return done
+
+
+def state(one):
+    if one.status == "deferred":
+        return "trying"
+    if one.status in ("bounced", "expired", "undeliverable"):
+        return "refused"
+
+    return "late" if one.tries > 1 and one.why else "sent"
+
+
+def answer_of(said):
+    found = re.search(r"\bsaid: (.*?)(?: \(in reply to [^)]*\))?$", said)
+
+    return (found.group(1) if found else said).strip()
+
+
+def domain(address):
+    return address.rpartition("@")[2].lower() or address
+
+
+def summary(deliveries):
+    groups = {"sent": [], "late": [], "trying": [], "refused": []}
+    for one in deliveries:
+        groups[state(one)].append(one)
+    result = {"deliveries": len(deliveries), "sent": len(groups["sent"]), "late": len(groups["late"]), "trying": len(groups["trying"]),
+              "refused": len(groups["refused"]), "first": None, "last": None, "median_wait_seconds": None, "causes": {}, "port_25_closed": False}
+    if deliveries:
+        result["first"], result["last"] = min(o.first for o in deliveries), max(o.last for o in deliveries)
+    waits = sorted(one.delay for one in groups["late"])
+    if waits:
+        result["median_wait_seconds"] = round(waits[(len(waits) - 1) // 2])
+    for name in ("refused", "trying", "late"):
+        by = collections.defaultdict(list)
+        for one in groups[name]:
+            by[one.why or "unknown"].append(one)
+        result["causes"][name] = [{
+            "cause": why, "count": len(some), "domains": collections.Counter(domain(o.to) for o in some).most_common(),
+            "senders": collections.Counter(o.sender for o in some if o.sender).most_common(), "addresses": sorted({o.to for o in some}),
+            "answer": collections.Counter(answer_of(o.said) for o in some).most_common(1)[0][0],
+        } for why, some in sorted(by.items(), key=lambda pair: (-len(pair[1]), pair[0]))]
+    outside = [o for o in deliveries if re.search(r"\]:25$", o.relay)]
+    dead = [o for o in deliveries if o.why == "unreachable" and "timed out" in o.said]
+    result["port_25_closed"] = not outside and len({domain(o.to) for o in dead}) >= 3
+
+    return result
+
+
+def span(words, seconds):
+    if seconds < 90:
+        return words["_s"] % seconds
+
+    return words["_m"] % round(seconds / 60) if seconds < 5400 else words["_h"] % (seconds / 3600)
+
+
+def wrapped(label, text, width):
+    lines, line = [], ""
+    for word in text.split():
+        if line and len(line) + len(word) + 1 > width:
+            lines.append(line)
+            line = word
+        else:
+            line = (line + " " + word).strip()
+    lines.append(line)
+
+    return ["      %s: %s" % (label, lines[0])] + ["      %s%s" % (" " * (len(label) + 2), rest) for rest in lines[1:]]
+
+
+def report(result, words, everyone, width):
+    if not result["deliveries"]:
+        return words["_none"]
+    stamp = "%Y-%m-%d %H:%M"
+    rows = [words["_head"] % {"all": format(result["deliveries"], ","), "first": result["first"].strftime(stamp), "last": result["last"].strftime(stamp)}, ""]
+    wide = max(len(words[k]) for k in ("_sent", "_late", "_trying", "_refused"))
+    for key, name in (("_sent", "sent"), ("_late", "late"), ("_trying", "trying"), ("_refused", "refused")):
+        note = "   (%s)" % (words["_half"] % span(words, result["median_wait_seconds"])) if name == "late" and result["late"] else ""
+        rows.append("  %s  %8s%s" % (words[key].ljust(wide), format(result[name], ","), note))
+    if result["port_25_closed"]:
+        rows += [""] + ["  " + r.strip() for r in wrapped("!", words["_port"], width)]
+    for key, name in (("_refused", "refused"), ("_trying", "trying"), ("_waited", "late")):
+        causes = result["causes"][name]
+        if not causes:
+            continue
+        title = words[key][0].upper() + words[key][1:]
+        rows += ["", title, "-" * len(title)]
+        for cause in causes:
+            head, do = words[cause["cause"]]
+            some, rest = cause["domains"][:4], cause["domains"][4:]
+            to = ", ".join("%s %d" % pair for pair in some) + (", " + words["_more"] % len(rest) if rest else "")
+            rows += ["%5d  %s" % (cause["count"], head)] + wrapped(words["_to"], to, width)
+            if name != "late":
+                rows += wrapped(words["_do"], do, width) + wrapped(words["_said"], cause["answer"], width)
+                if everyone:
+                    rows += ["        " + address for address in cause["addresses"]]
+            rows.append("")
+        rows.pop()
+
+    return "\n".join(rows)
+
+
+def journal(since):
+    command = ["journalctl", "--no-pager", "-o", "short-iso", "-t", "postfix"]
+    for service in ("smtp", "lmtp", "local", "virtual", "pipe", "error", "retry", "qmgr", "relay/smtp"):
+        command += ["-t", "postfix/" + service]
+    if since:
+        command += ["--since", since.strftime("%Y-%m-%d %H:%M:%S")]
+    try:
+        return subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=False).stdout.decode("utf-8", "replace").splitlines()
+    except OSError:
+        return []
+
+
+def lines_of(names, since):
+    if not names:
+        names = next(([name] for name in LOGS if os.path.exists(name)), [])
+        if not names:
+            return journal(since)
+    files = [path for name in names for path in (sorted(glob.glob(name), key=os.path.getmtime) or [name])]
+
+    def every():
+        for path in files:
+            if path == "-":
+                for line in io.TextIOWrapper(sys.stdin.buffer, "utf-8", "replace"):
+                    yield line
+                continue
+            with (gzip.open if path.endswith(".gz") else open)(path, "rb") as file:
+                for line in file:
+                    yield line.decode("utf-8", "replace")
+
+    return every()
+
+
+def start_of(text, now):
+    if not text:
+        return None
+    ago = re.match(r"^(\d+)\s*([mhdw])$", text)
+    if ago:
+        return now - datetime.timedelta(**{{"m": "minutes", "h": "hours", "d": "days", "w": "weeks"}[ago.group(2)]: int(ago.group(1))})
+    for form in ("%Y-%m-%d %H:%M", "%Y-%m-%d"):
+        try:
+            return datetime.datetime.strptime(text, form)
+        except ValueError:
+            pass
+    raise argparse.ArgumentTypeError("--since takes 30m, 6h, 2d, 1w, 2026-12-26 or '2026-12-26 08:00'")
+
+
+def main(arguments=None):
+    now = datetime.datetime.now()
+    parser = argparse.ArgumentParser(prog="postfix-why", description="Says why Postfix could not deliver mail, in plain words, and what to do about each cause.",
+                                     epilog="Guide: https://arabyhost.com/en/guides/postfix-log-why/")
+    parser.add_argument("log", nargs="*", help="log files, also .gz; - reads standard input. Without one: %s, then the journal" % " or ".join(LOGS))
+    parser.add_argument("--since", metavar="TIME", help="only from then on: 30m, 6h, 2d, 1w, 2026-12-26 or '2026-12-26 08:00'")
+    parser.add_argument("--to", metavar="TEXT", help="only recipients whose address holds this text, such as gmail.com")
+    parser.add_argument("--from", dest="sender", metavar="TEXT", help="only senders whose address holds this text")
+    parser.add_argument("--addresses", action="store_true", help="name every address, not only the domains")
+    parser.add_argument("--lang", choices=sorted(TEXT), default="en", help="en (default) or ar")
+    parser.add_argument("--json", action="store_true", help="for other programs")
+    parser.add_argument("--version", action="version", version="postfix-why " + VERSION)
+    options = parser.parse_args(arguments)
+    try:
+        since = start_of(options.since, now)
+        found = read(lines_of(options.log, since), now, since)
+    except argparse.ArgumentTypeError as error:
+        parser.error(str(error))
+    except OSError as error:
+        print("postfix-why: %s: %s" % (error.filename, error.strerror), file=sys.stderr)
+        return 2
+    if options.to:
+        found = [one for one in found if options.to.lower() in one.to.lower()]
+    if options.sender:
+        found = [one for one in found if options.sender.lower() in one.sender.lower()]
+    result = summary(found)
+    if options.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2, default=lambda at: at.isoformat(" ")))
+    else:
+        sys.stdout.buffer.write((report(result, TEXT[options.lang], options.addresses, 92) + "\n").encode("utf-8"))
+
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except BrokenPipeError:
+        sys.exit(0)
